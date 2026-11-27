@@ -1,0 +1,13 @@
+# Runtime dependencies (pinned).
+#
+# WARNING: these versions are INTENTIONALLY OUTDATED and VULNERABLE.
+# They exist so that Dependabot alerts fire and Renovate opens security PRs.
+#
+#   PyYAML 5.3.1   -> CVE-2020-14343 (arbitrary code execution via full_load / FullLoader)
+#   requests 2.25.1 -> CVE-2023-32681 (Proxy-Authorization header leak on redirect)
+#                      CVE-2024-35195 (verify=False persists on Session connections)
+#   Jinja2 2.11.2  -> CVE-2024-22195 / CVE-2024-34064 (xmlattr filter XSS)
+PyYAML==5.3.1
+requests==2.25.1
+Jinja2==2.11.2
+MarkupSafe==2.0.1

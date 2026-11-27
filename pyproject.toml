@@ -1,0 +1,27 @@
+[build-system]
+requires = ["setuptools>=69", "wheel"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "inventory-app"
+version = "0.1.0"
+description = "Tiny demo app used to exercise Renovate + Dependabot security workflows"
+readme = "README.md"
+requires-python = ">=3.9"
+# Runtime dependencies are pinned in requirements.txt so that both Renovate
+# (pip_requirements manager) and Dependabot alerts (dependency graph) see
+# exact versions.
+dynamic = ["dependencies"]
+
+[project.scripts]
+inventory-app = "inventory_app.cli:main"
+
+[tool.setuptools.dynamic]
+dependencies = { file = ["requirements.txt"] }
+
+[tool.setuptools.packages.find]
+where = ["src"]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+pythonpath = ["src"]

@@ -1,0 +1,56 @@
+{
+  "$schema": "https://docs.renovatebot.com/renovate-schema.json",
+  "description": "Renovate opens all update PRs (routine and CVE). Dependabot only provides the vulnerability alerts that Renovate turns into PRs.",
+  "extends": [
+    "config:recommended",
+    "helpers:pinGitHubActionDigests",
+    ":dependencyDashboard",
+    ":semanticCommitTypeAll(chore)"
+  ],
+  "labels": ["dependencies", "renovate"],
+  "prConcurrentLimit": 10,
+  "prHourlyLimit": 0,
+  "schedule": ["before 6am on monday"],
+
+  "vulnerabilityAlerts": {
+    "enabled": true,
+    "labels": ["security", "dependencies", "renovate"],
+    "schedule": ["at any time"],
+    "prCreation": "immediate",
+    "minimumReleaseAge": null,
+    "commitMessageSuffix": "[SECURITY]"
+  },
+  "osvVulnerabilityAlerts": true,
+  "dependencyDashboardOSVVulnerabilitySummary": "all",
+
+  "packageRules": [
+    {
+      "description": "Wait 3 days before proposing routine (non-security) updates",
+      "matchUpdateTypes": ["minor", "patch", "major"],
+      "minimumReleaseAge": "3 days"
+    },
+    {
+      "description": "Group non-major Python runtime updates",
+      "matchManagers": ["pip_requirements"],
+      "matchFileNames": ["requirements.txt"],
+      "matchUpdateTypes": ["minor", "patch"],
+      "groupName": "python runtime (non-major)"
+    },
+    {
+      "description": "Group dev tooling",
+      "matchManagers": ["pip_requirements"],
+      "matchFileNames": ["requirements-dev.txt"],
+      "groupName": "python dev tooling"
+    },
+    {
+      "description": "Group GitHub Actions, keep SHA pins",
+      "matchManagers": ["github-actions"],
+      "groupName": "github actions"
+    },
+    {
+      "description": "Jinja2 2.x needs MarkupSafe < 2.1; update them together",
+      "matchPackageNames": ["Jinja2", "MarkupSafe"],
+      "groupName": "jinja2 + markupsafe"
+    }
+  ]
+}
