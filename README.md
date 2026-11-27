@@ -35,6 +35,7 @@ PYTHONPATH=src python -m inventory_app.cli config/inventory.yaml
 | PyYAML | 5.3.1 | CVE-2020-14343 (RCE) | `config.py` calls `yaml.load(..., FullLoader)` |
 | requests | 2.25.1 | CVE-2023-32681, CVE-2024-35195 | `report.fetch_prices` |
 | Jinja2 | 2.11.2 | CVE-2024-22195, CVE-2024-34064 (`xmlattr` XSS) | `report.render_report` |
+| urllib3 | 1.26.16 | CVE-2023-43804, CVE-2023-45803, CVE-2024-37891 (header leak on redirect) | `healthcheck.check_supplier` |
 
 > Upgrading PyYAML alone fixes the CVE. Switching `config.py` to `yaml.safe_load` is still the correct code fix.
 
