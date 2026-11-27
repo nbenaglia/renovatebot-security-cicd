@@ -1,0 +1,23 @@
+# Dependabot and Renovate split the work:
+#
+#  * Dependabot ALERTS (repo Settings -> Advanced Security) detect CVEs.
+#  * Renovate reads those alerts (vulnerabilityAlerts in renovate.json) and
+#    opens the fix PRs, along with all routine version updates.
+#
+# Setting open-pull-requests-limit to 0 turns off Dependabot *version* update
+# PRs, so Renovate and Dependabot never open duplicate PRs for the same bump.
+# Also turn off "Dependabot security updates" in repo settings, otherwise
+# Dependabot opens its own security PRs next to Renovate's.
+version: 2
+updates:
+  - package-ecosystem: pip
+    directory: /
+    schedule:
+      interval: weekly
+    open-pull-requests-limit: 0
+
+  - package-ecosystem: github-actions
+    directory: /
+    schedule:
+      interval: weekly
+    open-pull-requests-limit: 0

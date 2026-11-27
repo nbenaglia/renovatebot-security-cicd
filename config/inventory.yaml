@@ -1,0 +1,13 @@
+items:
+  - sku: A-001
+    name: Keyboard
+    quantity: 12
+    price: 49.90
+  - sku: A-002
+    name: Mouse
+    quantity: 3
+    price: 19.50
+  - sku: B-100
+    name: Monitor 27"
+    quantity: 7
+    price: 229.00

@@ -1,0 +1,58 @@
+name: Renovate
+
+on:
+  schedule:
+    # Every 4 hours. Security PRs from vulnerability alerts ignore the
+    # renovate.json schedule, so this cadence bounds the CVE reaction time.
+    - cron: "0 */4 * * *"
+  workflow_dispatch:
+    inputs:
+      logLevel:
+        description: "Renovate log level"
+        type: choice
+        default: info
+        options: [info, debug]
+      dryRun:
+        description: "Dry run (no branches/PRs are created)"
+        type: choice
+        default: "null"
+        options: ["null", "extract", "lookup", "full"]
+  push:
+    branches: [master]
+    paths:
+      - renovate.json
+      - .github/workflows/renovate.yml
+
+concurrency:
+  group: renovate
+  cancel-in-progress: false
+
+permissions:
+  contents: read
+
+jobs:
+  renovate:
+    # Self-hosted runner: needs Docker available to the runner user, because
+    # renovatebot/github-action runs Renovate inside a container.
+    runs-on: [self-hosted, linux]
+    timeout-minutes: 30
+    steps:
+      - name: Checkout
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+
+      - name: Run Renovate
+        uses: renovatebot/github-action@1376d90bcd3a4d4e7393ae762eea56ac684aee38 # v48.0.0
+        with:
+          # PAT / GitHub App token with access to this repo. See README.
+          token: ${{ secrets.RENOVATE_TOKEN }}
+        env:
+          LOG_LEVEL: ${{ inputs.logLevel || 'info' }}
+          RENOVATE_DRY_RUN: ${{ inputs.dryRun != 'null' && inputs.dryRun || '' }}
+          # Global (self-hosted) settings. Repo-level settings live in renovate.json.
+          RENOVATE_PLATFORM: github
+          RENOVATE_REPOSITORIES: ${{ github.repository }}
+          RENOVATE_ONBOARDING: "false"
+          RENOVATE_REQUIRE_CONFIG: required
+          # Repository cache is kept under /tmp (mounted by the action), so it
+          # persists between runs on the self-hosted runner.
+          RENOVATE_REPOSITORY_CACHE: enabled
