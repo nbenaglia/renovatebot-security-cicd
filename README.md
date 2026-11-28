@@ -87,3 +87,28 @@ hours by cron.
 - Jinja2 and MarkupSafe always update together. Jinja2 2.x breaks with MarkupSafe ≥ 2.1.
 - GitHub Actions are pinned to commit SHAs, and Renovate keeps the pins updated.
 - The Dependency Dashboard issue lists pending updates and OSV vulnerabilities.
+
+## References
+
+- <https://docs.renovatebot.com/configuration-options/>
+
+### Other ecosystems (Terraform, Scala, Node.js, Java)
+
+Renovate finds these files automatically. You only need to add a manifest to the repo.
+
+| Ecosystem | Files | Grouping / policy |
+| --------- | ----- | ----------------- |
+| Terraform | `*.tf`, `.terraform.lock.hcl`, `.terraform-version`, `terragrunt.hcl`, `.tflint.hcl` | Terraform CLI in its own PR. Non-major provider and module updates grouped. **Major provider/module updates need Dependency Dashboard approval** |
+| Scala | `build.sbt`, `project/*.sbt`, `project/build.properties`, `.scalafmt.conf` | Libraries and sbt plugins grouped. Scala compiler, sbt and scalafmt grouped as "scala toolchain". Scala 2 → 3 is never proposed |
+| Node.js | `package.json` + npm/yarn/pnpm lock files, `.nvmrc`, `.node-version` | Dependencies and devDependencies in separate groups. `@types/*` grouped. Node only moves to even (LTS) majors. `rangeStrategy: bump` |
+| Java | `pom.xml`, `build.gradle(.kts)`, `gradle/libs.versions.toml`, `mvnw`/`gradlew` wrappers | Non-major updates grouped. Spring Boot and test libraries get their own groups. Build tool wrappers in their own PR |
+| Shared | `.tool-versions`, `mise.toml` | Runtime versions grouped as "toolchain versions" |
+
+Each ecosystem's PRs also get a label (`terraform`, `scala`, `nodejs`, `java`).
+Lock file maintenance (for npm, yarn, pnpm and Terraform lock files) runs
+every Monday before 6am.
+
+CVE coverage depends on the ecosystem. Dependabot alerts, and therefore Renovate
+security PRs, cover npm, Maven and Gradle. They don't cover sbt, so for Scala
+add the `scalacenter/sbt-dependency-submission` action or rely on
+`osvVulnerabilityAlerts`. Neither source covers Terraform providers.
