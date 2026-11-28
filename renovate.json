@@ -5,7 +5,8 @@
     "config:recommended",
     "helpers:pinGitHubActionDigests",
     ":dependencyDashboard",
-    ":semanticCommitTypeAll(chore)"
+    ":semanticCommitTypeAll(chore)",
+    "customManagers:dockerfileVersions"
   ],
   "labels": [
     "dependencies",
@@ -31,7 +32,9 @@
     "commitMessageSuffix": "[SECURITY]"
   },
   "osvVulnerabilityAlerts": true,
-  "dependencyDashboardOSVVulnerabilitySummary": "all",
+  "dependencyDashboard": {
+    "osvVulnerabilitySummary": "all"
+  },
   "packageRules": [
     {
       "description": "Wait 3 days before proposing routine (non-security) updates",
@@ -168,7 +171,6 @@
       ],
       "groupName": "scala dependencies (non-major)",
       "matchPackageNames": [
-        "*",
         "!org.scala-lang:scala-library",
         "!org.scala-lang:scala3-library_3",
         "!sbt/sbt"
@@ -205,7 +207,7 @@
       "matchManagers": [
         "npm",
         "nvm",
-        "node-version"
+        "nodenv"
       ],
       "addLabels": [
         "nodejs"

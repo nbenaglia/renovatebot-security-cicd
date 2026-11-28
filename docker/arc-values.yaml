@@ -1,0 +1,37 @@
+# Example Helm values for Actions Runner Controller (gha-runner-scale-set)
+# on OpenShift, using the image built from docker/Dockerfile.
+#
+#   helm install renovate-openshift \
+#     oci://ghcr.io/actions/actions-runner-controller-charts/gha-runner-scale-set \
+#     --namespace arc-runners -f docker/arc-values.yaml \
+#     --set githubConfigSecret=<secret with the GitHub App credentials>
+#
+# The workflow's `runs-on: renovate-openshift` must match runnerScaleSetName.
+
+githubConfigUrl: https://github.com/nbenaglia/renovatebot-security-cicd
+runnerScaleSetName: renovate-openshift
+
+minRunners: 0
+maxRunners: 1
+
+# No containerMode: jobs run directly in the runner pod. No Docker-in-Docker
+# and no Docker socket, which matches OpenShift's "restricted-v2" SCC.
+
+template:
+  spec:
+    imagePullSecrets:
+      - name: ghcr-pull # needed while the image is in a private GHCR package
+    containers:
+      - name: runner
+        image: ghcr.io/nbenaglia/renovate-runner:latest
+        imagePullPolicy: Always
+        command: ["/usr/local/bin/entrypoint.sh", "/home/runner/run.sh"]
+        resources:
+          requests: { cpu: "500m", memory: 2Gi }
+          limits: { cpu: "2", memory: 4Gi }
+        securityContext:
+          allowPrivilegeEscalation: false
+          runAsNonRoot: true
+          capabilities: { drop: ["ALL"] }
+          seccompProfile: { type: RuntimeDefault }
+          # no runAsUser: OpenShift assigns one from the namespace range

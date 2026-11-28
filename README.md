@@ -85,15 +85,51 @@ page, otherwise tokens keep the old set.
 The default `GITHUB_TOKEN` won't work. It can't read Dependabot alerts, and
 PRs opened with it don't trigger other workflows.
 
-### 3. Self-hosted runner
+### 3. Self-hosted runner on OpenShift (no Docker)
 
-- Register it on this repo (Settings → Actions → Runners). The workflow uses
-  `runs-on: [self-hosted, linux]`; change the labels to match your runner.
-- **Docker** must be installed, and the runner user must be able to use it
-  (it should be in the `docker` group). The action runs
-  `ghcr.io/renovatebot/renovate` in a container.
-- The runner needs outbound access to `github.com`, `api.github.com`,
-  `ghcr.io`, `pypi.org` and `files.pythonhosted.org`.
+The runner runs on OpenShift, where Docker-in-Docker and the Docker socket aren't
+available. Instead of `renovatebot/github-action`, which runs Renovate through
+`docker run`, the runner image itself contains Renovate and every toolchain it
+needs. The workflow then just calls `renovate` with `binarySource: global`.
+
+| Path | Purpose |
+| ---- | ------- |
+| [`docker/Dockerfile`](docker/Dockerfile) | Runner image: `ghcr.io/actions/actions-runner` with Renovate, Node.js, Temurin JDK, sbt, Python (uv, poetry, pip-tools) and Terraform |
+| [`docker/entrypoint.sh`](docker/entrypoint.sh) | Adds a passwd entry for OpenShift's random UID (needed by git, Java, Python) |
+| [`docker/arc-values.yaml`](docker/arc-values.yaml) | Example Helm values for Actions Runner Controller (`gha-runner-scale-set`) |
+| [`.github/workflows/renovate-image.yml`](.github/workflows/renovate-image.yml) | Builds the image on a GitHub-hosted runner and pushes `ghcr.io/<owner>/renovate-runner` |
+
+How it fits OpenShift:
+
+- It runs under the default **restricted-v2** SCC: a random non-root UID with
+  GID 0, no privileges, and no Docker. `/home/runner` and `/etc/passwd` are
+  writable by group 0.
+- Jobs run directly in the runner pod (ARC without `containerMode`), so no
+  Docker or Kubernetes container hooks are needed.
+- The workflow's `runs-on: renovate-openshift` must match the ARC
+  `runnerScaleSetName`.
+- Renovate keeps the image updated: every tool version is an `ARG` with a
+  `# renovate:` comment, matched by the `customManagers:dockerfileVersions`
+  preset. The JDK follows the Temurin 21 apt repo, so it gets patched by the
+  weekly rebuild.
+
+Deploy:
+
+```bash
+# Pull secret for the private GHCR package (PAT with read:packages)
+oc create secret docker-registry ghcr-pull -n arc-runners \
+  --docker-server=ghcr.io --docker-username=<user> --docker-password=<token>
+
+# ARC controller (once per cluster), then the Renovate scale set
+helm install arc oci://ghcr.io/actions/actions-runner-controller-charts/gha-runner-scale-set-controller -n arc-systems --create-namespace
+helm install renovate-openshift oci://ghcr.io/actions/actions-runner-controller-charts/gha-runner-scale-set \
+  -n arc-runners -f docker/arc-values.yaml --set githubConfigSecret=<arc-github-secret>
+```
+
+The runner pod needs outbound access to `github.com`, `api.github.com`,
+`objects.githubusercontent.com`, and the registries Renovate queries:
+`pypi.org`, `registry.npmjs.org`, `repo.maven.apache.org`,
+`registry.terraform.io`, `releases.hashicorp.com`.
 
 ### 4. Run it
 

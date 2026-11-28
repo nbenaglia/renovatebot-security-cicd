@@ -1,0 +1,4 @@
+self-hosted-runner:
+  # ARC runner scale set on OpenShift (docker/arc-values.yaml)
+  labels:
+    - renovate-openshift
