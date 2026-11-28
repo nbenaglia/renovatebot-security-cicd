@@ -7,50 +7,339 @@
     ":dependencyDashboard",
     ":semanticCommitTypeAll(chore)"
   ],
-  "labels": ["dependencies", "renovate"],
+  "labels": [
+    "dependencies",
+    "renovate"
+  ],
   "prConcurrentLimit": 10,
   "prHourlyLimit": 0,
-  "schedule": ["before 6am on monday"],
-
+  "schedule": [
+    "before 6am on monday"
+  ],
   "vulnerabilityAlerts": {
     "enabled": true,
-    "labels": ["security", "dependencies", "renovate"],
-    "schedule": ["at any time"],
+    "labels": [
+      "security",
+      "dependencies",
+      "renovate"
+    ],
+    "schedule": [
+      "at any time"
+    ],
     "prCreation": "immediate",
     "minimumReleaseAge": null,
     "commitMessageSuffix": "[SECURITY]"
   },
   "osvVulnerabilityAlerts": true,
   "dependencyDashboardOSVVulnerabilitySummary": "all",
-
   "packageRules": [
     {
       "description": "Wait 3 days before proposing routine (non-security) updates",
-      "matchUpdateTypes": ["minor", "patch", "major"],
+      "matchUpdateTypes": [
+        "minor",
+        "patch",
+        "major"
+      ],
       "minimumReleaseAge": "3 days"
     },
     {
       "description": "Group non-major Python runtime updates",
-      "matchManagers": ["pip_requirements"],
-      "matchFileNames": ["requirements.txt"],
-      "matchUpdateTypes": ["minor", "patch"],
+      "matchManagers": [
+        "pip_requirements"
+      ],
+      "matchFileNames": [
+        "requirements.txt"
+      ],
+      "matchUpdateTypes": [
+        "minor",
+        "patch"
+      ],
       "groupName": "python runtime (non-major)"
     },
     {
       "description": "Group dev tooling",
-      "matchManagers": ["pip_requirements"],
-      "matchFileNames": ["requirements-dev.txt"],
+      "matchManagers": [
+        "pip_requirements"
+      ],
+      "matchFileNames": [
+        "requirements-dev.txt"
+      ],
       "groupName": "python dev tooling"
     },
     {
       "description": "Group GitHub Actions, keep SHA pins",
-      "matchManagers": ["github-actions"],
+      "matchManagers": [
+        "github-actions"
+      ],
       "groupName": "github actions"
     },
     {
       "description": "Jinja2 2.x needs MarkupSafe < 2.1; update them together",
-      "matchPackageNames": ["Jinja2", "MarkupSafe"],
+      "matchPackageNames": [
+        "Jinja2",
+        "MarkupSafe"
+      ],
       "groupName": "jinja2 + markupsafe"
+    },
+    {
+      "description": "Terraform: label everything Terraform-related",
+      "matchManagers": [
+        "terraform",
+        "terraform-version",
+        "terragrunt",
+        "terragrunt-version",
+        "tflint-plugin"
+      ],
+      "addLabels": [
+        "terraform"
+      ]
+    },
+    {
+      "description": "Terraform: Terraform CLI version (required_version, .terraform-version) in its own PR",
+      "matchPackageNames": [
+        "hashicorp/terraform"
+      ],
+      "groupName": "terraform cli"
+    },
+    {
+      "description": "Terraform: group non-major provider updates (also refreshes .terraform.lock.hcl)",
+      "matchManagers": [
+        "terraform"
+      ],
+      "matchDepTypes": [
+        "provider",
+        "required_provider"
+      ],
+      "matchUpdateTypes": [
+        "minor",
+        "patch"
+      ],
+      "groupName": "terraform providers (non-major)"
+    },
+    {
+      "description": "Terraform: major provider/module upgrades often need state or code changes, so approve them from the Dependency Dashboard first",
+      "matchManagers": [
+        "terraform",
+        "terragrunt"
+      ],
+      "matchDepTypes": [
+        "provider",
+        "required_provider",
+        "module"
+      ],
+      "matchUpdateTypes": [
+        "major"
+      ],
+      "dependencyDashboardApproval": true
+    },
+    {
+      "description": "Terraform: group non-major module updates",
+      "matchManagers": [
+        "terraform",
+        "terragrunt"
+      ],
+      "matchDepTypes": [
+        "module"
+      ],
+      "matchUpdateTypes": [
+        "minor",
+        "patch"
+      ],
+      "groupName": "terraform modules (non-major)"
+    },
+    {
+      "description": "Scala: label sbt / scalafmt updates",
+      "matchManagers": [
+        "sbt",
+        "scalafmt"
+      ],
+      "addLabels": [
+        "scala"
+      ]
+    },
+    {
+      "description": "Scala: group non-major library and sbt plugin updates",
+      "matchManagers": [
+        "sbt"
+      ],
+      "matchUpdateTypes": [
+        "minor",
+        "patch"
+      ],
+      "groupName": "scala dependencies (non-major)",
+      "matchPackageNames": [
+        "*",
+        "!org.scala-lang:scala-library",
+        "!org.scala-lang:scala3-library_3",
+        "!sbt/sbt"
+      ]
+    },
+    {
+      "description": "Scala: compiler and sbt versions in their own PR",
+      "matchPackageNames": [
+        "org.scala-lang:scala-library",
+        "org.scala-lang:scala3-library_3",
+        "sbt/sbt"
+      ],
+      "groupName": "scala toolchain"
+    },
+    {
+      "description": "Scala: scalafmt version (.scalafmt.conf) with the toolchain",
+      "matchManagers": [
+        "scalafmt"
+      ],
+      "groupName": "scala toolchain"
+    },
+    {
+      "description": "Scala: never propose a Scala 2 -> 3 jump, which is a migration rather than an update",
+      "matchPackageNames": [
+        "org.scala-lang:scala-library"
+      ],
+      "matchUpdateTypes": [
+        "major"
+      ],
+      "enabled": false
+    },
+    {
+      "description": "Node.js: label npm/yarn/pnpm and Node version file updates",
+      "matchManagers": [
+        "npm",
+        "nvm",
+        "node-version"
+      ],
+      "addLabels": [
+        "nodejs"
+      ]
+    },
+    {
+      "description": "Node.js: group non-major devDependencies",
+      "matchManagers": [
+        "npm"
+      ],
+      "matchDepTypes": [
+        "devDependencies"
+      ],
+      "matchUpdateTypes": [
+        "minor",
+        "patch"
+      ],
+      "groupName": "npm dev dependencies (non-major)"
+    },
+    {
+      "description": "Node.js: group non-major runtime dependencies",
+      "matchManagers": [
+        "npm"
+      ],
+      "matchDepTypes": [
+        "dependencies"
+      ],
+      "matchUpdateTypes": [
+        "minor",
+        "patch"
+      ],
+      "groupName": "npm dependencies (non-major)"
+    },
+    {
+      "description": "Node.js: group @types packages",
+      "matchManagers": [
+        "npm"
+      ],
+      "matchPackageNames": [
+        "@types/**"
+      ],
+      "groupName": "npm @types"
+    },
+    {
+      "description": "Node.js: Node runtime (.nvmrc, .node-version, engines, @types/node) only moves to LTS (even) majors",
+      "matchDepNames": [
+        "node",
+        "@types/node"
+      ],
+      "allowedVersions": "/^\\d*[02468]\\./",
+      "groupName": "node runtime",
+      "matchDatasources": [
+        "node-version",
+        "npm"
+      ]
+    },
+    {
+      "description": "Node.js: keep package.json ranges in sync with the lock file",
+      "matchManagers": [
+        "npm"
+      ],
+      "rangeStrategy": "bump"
+    },
+    {
+      "description": "Java: label Maven / Gradle updates",
+      "matchManagers": [
+        "maven",
+        "maven-wrapper",
+        "gradle",
+        "gradle-wrapper"
+      ],
+      "addLabels": [
+        "java"
+      ]
+    },
+    {
+      "description": "Java: build tool wrappers (mvnw, gradlew) in their own PR",
+      "matchManagers": [
+        "maven-wrapper",
+        "gradle-wrapper"
+      ],
+      "groupName": "java build wrappers"
+    },
+    {
+      "description": "Java: group non-major library updates",
+      "matchManagers": [
+        "maven",
+        "gradle"
+      ],
+      "matchUpdateTypes": [
+        "minor",
+        "patch"
+      ],
+      "groupName": "java dependencies (non-major)"
+    },
+    {
+      "description": "Java: group Spring Boot and its BOM-managed parts",
+      "matchManagers": [
+        "maven",
+        "gradle"
+      ],
+      "matchPackageNames": [
+        "org.springframework.boot",
+        "org.springframework.boot:**"
+      ],
+      "groupName": "spring boot"
+    },
+    {
+      "description": "Java: test libraries together",
+      "matchManagers": [
+        "maven",
+        "gradle"
+      ],
+      "matchPackageNames": [
+        "org.junit**",
+        "org.mockito:**",
+        "org.assertj:**",
+        "org.testcontainers:**"
+      ],
+      "groupName": "java test libraries"
+    },
+    {
+      "description": "Runtime versions pinned in .tool-versions / mise.toml (java, nodejs, terraform, scala, sbt)",
+      "matchManagers": [
+        "asdf",
+        "mise"
+      ],
+      "groupName": "toolchain versions"
     }
-  ]
+  ],
+  "lockFileMaintenance": {
+    "enabled": true,
+    "schedule": [
+      "before 6am on monday"
+    ]
+  }
 }
