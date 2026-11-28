@@ -47,9 +47,27 @@ PYTHONPATH=src python -m inventory_app.cli config/inventory.yaml
 - **Dependabot alerts**: on
 - **Dependabot security updates**: **off** (Renovate opens these PRs instead)
 
-### 2. Token: secret `RENOVATE_TOKEN`
+### 2. GitHub App credentials
 
-Use a fine-grained PAT, or a GitHub App token, scoped to this repo, with these permissions:
+Renovate authenticates as the GitHub App **renovate-sec-nic**. Each run, the
+workflow uses `actions/create-github-app-token` to create a 1-hour installation
+token from the app's credentials and passes it to Renovate as `RENOVATE_TOKEN`.
+Commits are made through the API (`platformCommit`), so they appear as
+*Verified* and are authored by `renovate-sec-nic[bot]`.
+
+| Name | Kind | Value |
+| ---- | ---- | ----- |
+| `RENOVATE_APP_CLIENT_ID` | Actions **variable** | App settings → *General* → **Client ID** (`Iv23...`) |
+| `RENOVATE_APP_PRIVATE_KEY` | Actions **secret** | App settings → *Credentials* → **Key pairs** → generate a new key pair (the whole `.pem`). *Client secrets* are for OAuth and aren't needed |
+
+```bash
+gh variable set RENOVATE_APP_CLIENT_ID --body "Iv23xxxxxxxxxxxx"
+gh secret set RENOVATE_APP_PRIVATE_KEY < ~/Downloads/renovate-sec-nic.*.private-key.pem
+```
+
+The app must be **installed on this repository** (Settings → Applications →
+renovate-sec-nic → Configure → Repository access). It needs these
+**repository permissions**:
 
 | Permission | Access |
 | ---------- | ------ |
@@ -60,6 +78,9 @@ Use a fine-grained PAT, or a GitHub App token, scoped to this repo, with these p
 | Dependabot alerts | **Read** (required for `vulnerabilityAlerts`) |
 | Commit statuses, Checks | Read & write |
 | Metadata | Read |
+
+If you change the app's permissions, accept the new permissions on the installation
+page, otherwise tokens keep the old set.
 
 The default `GITHUB_TOKEN` won't work. It can't read Dependabot alerts, and
 PRs opened with it don't trigger other workflows.
