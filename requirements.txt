@@ -10,8 +10,13 @@
 #   urllib3 1.26.16 -> CVE-2023-43804 (Cookie header leaked on cross-origin redirect)
 #                      CVE-2023-45803 (request body kept on 303 redirect)
 #                      CVE-2024-37891 (Proxy-Authorization leaked on cross-origin redirect)
+#   Werkzeug 2.1.2 -> CVE-2023-25577 (unlimited multipart parts -> DoS)
+#                      CVE-2023-46136 (multipart parser CPU exhaustion -> DoS)
+#                      CVE-2024-49767 (multipart memory exhaustion -> DoS)
+#                      CVE-2023-23934 (nameless cookie parsing)
 PyYAML==5.3.1
 requests==2.25.1
 Jinja2==2.11.2
 MarkupSafe==2.0.1
 urllib3==1.26.16
+Werkzeug==2.1.2
